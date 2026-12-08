@@ -12,6 +12,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -25,9 +26,11 @@ public class ABRCDataGeneration {
         generator.addProvider(true, new ModBlocksTagsProvider(packOutput, lookupProvider));
         generator.addProvider(true, new ModItemsTagProvider(packOutput, lookupProvider));
         ModLangProvider.addTranslations(generator);
-        event.createReloadableRegistryObjects(new RegistrySetBuilder()
-                .add(Registries.LOOT_TABLE, new ModLootTablesProvider())
-                .add(RecipeProvider.asBootstrap(ModRecipeProvider::new))
-        );
+    }
+
+    @SubscribeEvent
+    public static void gatherRegistries(GatherDataRegistryEntriesEvent event) {
+        event.add(Registries.LOOT_TABLE, new ModLootTablesProvider())
+        .add(RecipeProvider.asBootstrap(ModRecipeProvider::new));
     }
 }
