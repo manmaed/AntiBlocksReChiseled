@@ -1,6 +1,5 @@
 # Changelog For Forge
 
-## [26.2.1.1] - [26.2]
+## [26.2.1.1] - [26.4]
 ### Changed
-- Ported Minecraft 26.2
-- Version Number is now MC.MAJOR.PATCH so
+- Ported Minecraft 26.4
