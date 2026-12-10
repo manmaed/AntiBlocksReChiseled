@@ -32,6 +32,13 @@ jobs:
           chmod +x ./gradlew
           ./gradlew build --stacktrace --no-daemon
 
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mod-build
+          path: build/libs/
+          if-no-files-found: error
+
   release:
     needs: build
     runs-on: ubuntu-latest
@@ -58,6 +65,11 @@ jobs:
         run: |
           rm -f ~/.gradle/caches/modules-2/modules-2.lock
           rm -f ~/.gradle/caches/modules-2/gc.properties
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: mod-build
+          path: build/libs/
       - name: Release to ${{ matrix.target }}
         env:
           CURSE_DEPLOY: ${{ matrix.target == 'curseforge' && secrets.CURSE_DEPLOY || '' }}
