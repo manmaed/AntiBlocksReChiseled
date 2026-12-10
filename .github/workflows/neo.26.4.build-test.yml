@@ -1,0 +1,72 @@
+name: Build & Release For Minecraft 26.4 - Neo
+
+on:
+  push:
+    tags:
+      - 'v*-neo'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup JDK 25
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - uses: actions/cache@v3
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+      - name: Cleanup Gradle Cache
+        run: |
+          rm -f ~/.gradle/caches/modules-2/modules-2.lock
+          rm -f ~/.gradle/caches/modules-2/gc.properties
+      - name: Build
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build --stacktrace --no-daemon
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [curseforge, modrinth]
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup JDK 25
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - uses: actions/cache@v3
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+      - name: Cleanup Gradle Cache
+        run: |
+          rm -f ~/.gradle/caches/modules-2/modules-2.lock
+          rm -f ~/.gradle/caches/modules-2/gc.properties
+      - name: Release to ${{ matrix.target }}
+        env:
+          CURSE_DEPLOY: ${{ matrix.target == 'curseforge' && secrets.CURSE_DEPLOY || '' }}
+          MODRINTH_DEPLOY: ${{ matrix.target == 'modrinth' && secrets.MODRINTH_DEPLOY || '' }}
+        run: |
+          chmod +x ./gradlew
+          if [ "${{ matrix.target }}" = "curseforge" ]; then
+            PUBLISH_TASK="publishCurseforge"
+          else
+            PUBLISH_TASK="publishModrinth"
+          fi
+          ./gradlew "$PUBLISH_TASK" --stacktrace --no-daemon
