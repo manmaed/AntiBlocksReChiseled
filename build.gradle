@@ -134,6 +134,7 @@ publishMods {
         projectId = project.curseforge_id
         javaVersions.add(JavaVersion.VERSION_25)
         minecraftVersions.add("${minecraft_version}")
+        minecraftVersions.add("${minecraft_version}.1")
         client = true
         server = true
         requires {
@@ -147,6 +148,7 @@ publishMods {
         accessToken = providers.environmentVariable("MODRINTH_DEPLOY")
         projectId  = project.modrinth_id
         minecraftVersions.add("${minecraft_version}")
+        minecraftVersions.add("${minecraft_version}.1")
         environment = CLIENT_AND_SERVER
         requires {
             slug = 'fabric-api'
